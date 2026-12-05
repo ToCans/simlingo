@@ -105,18 +105,19 @@ def main(cfg: TrainConfig):
         loader = loader[1]
     print(f"Train batches: {len(loader)}")
 
-    """
-        batch = next(iter(loader))
+    batch = next(iter(loader))
     print("Batch type:", type(batch))
     for attr in ("driving_input", "driving_label", "run_id", "qa_templates"):
         if hasattr(batch, attr):
             print(f"  {attr}: type={type(getattr(batch, attr)).__name__}")
-    """
 
+    """
+    # Used to get the last sample of the dataset (which is a dreamer sample)
     ds = data_module.train_dataset
     sample = ds[len(ds) - 1]
     print(type(ds.datasets[-1]).__name__)  # confirm it's Data_Dreamer
     batch = data_module.dl_collate_fn([sample])
+    """
 
     # Model
     model = hydra.utils.instantiate(
@@ -134,12 +135,11 @@ def main(cfg: TrainConfig):
     batch = move_to_device(batch, device)
 
     with torch.no_grad():
-        outputs = model(batch, return_language=True)
+        outputs = model(batch, return_language=False)
     speed_wps, route, language = outputs
 
     label = batch.driving_label
 
-    print("Driving Sample", batch.run_id)
     print("Input String", batch.driving_input.prompt.language_string)
     print("route pred ", route[0, :20])
     print("route label", label.path[0, :20])

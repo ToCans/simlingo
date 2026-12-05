@@ -284,6 +284,10 @@ class Data_Driving(BaseDataset):  # pylint: disable=locally-disabled, invalid-na
         ######################################################
         ######## load navigational_conditioning ########
         ######################################################
+        if index == 0:
+            print(data)
+            print(current_measurement)
+            print(target_point)
         target_options, placeholder_values = self.get_navigational_conditioning(
             data, current_measurement, target_point, next_target_point
         )
